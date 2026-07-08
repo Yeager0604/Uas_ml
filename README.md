@@ -7,13 +7,13 @@ strategi marketing.
 ## Arsitektur Sistem
 
 ```
-Data Layer          -> data/coffee_sales_dataset.csv
-Feature Engineering -> src/preprocessing.py
-Sentiment Analysis  -> src/sentiment_module.py
-ML Forecasting      -> src/forecasting_model.py  (LinearRegression, RandomForest, XGBoost)
-Decision Support     -> src/decision_support.py   (what-if simulation, rekomendasi budget)
-BI Dashboard         -> dashboard/app.py           (Streamlit + Plotly)
-Orchestrator         -> main.py
+Data Layer           -> data/coffee_sales_dataset.csv
+Feature Engineering  -> src/preprocessing.py
+Sentiment Analysis   -> src/sentiment_module.py
+ML Forecasting       -> src/forecasting_model.py  (LinearRegression, RandomForest, XGBoost)
+Decision Support      -> src/decision_support.py   (what-if simulation, rekomendasi budget)
+BI Dashboard          -> dashboard/app.py           (Streamlit + Plotly)
+Orchestrator          -> main.py
 ```
 
 ## Cara Menjalankan
@@ -22,22 +22,35 @@ Orchestrator         -> main.py
    ```
    pip install -r requirements.txt
    ```
-
 2. Jalankan pipeline lengkap (generate data -> training -> evaluasi):
    ```
    python main.py
    ```
-
 3. Jalankan dashboard BI interaktif:
    ```
    streamlit run dashboard/app.py
    ```
 
+## Fitur Utama
+
+- **Prediksi penjualan** menggunakan tiga model machine learning yang dapat
+  dibandingkan langsung: Linear Regression, Random Forest, dan XGBoost.
+- **Feature engineering otomatis** meliputi lag features, rolling statistics,
+  dan cyclical encoding untuk menangkap pola musiman dan tren penjualan.
+- **Analisis sentimen konsumen** berbasis lexicon Bahasa Indonesia sebagai
+  fitur tambahan yang memperkaya model prediksi penjualan.
+- **Simulasi what-if** untuk menguji dampak perubahan promo, ads spend, dan
+  email campaign terhadap proyeksi penjualan.
+- **Dashboard BI interaktif** yang menyajikan hasil prediksi dan rekomendasi
+  strategi dalam bentuk visual, sehingga mudah digunakan oleh pengambil
+  keputusan non-teknis.
+
 ## Mengganti dengan Data Riil
 
 Ganti file `data/coffee_sales_dataset.csv` dengan data riil yang memiliki
-kolom sama persis (lihat `src/generate_dataset.py` untuk skema kolom),
-sumber data yang disarankan:
+kolom sama persis (lihat `src/generate_dataset.py` untuk skema kolom).
+
+Sumber data yang disarankan:
 - Data transaksi POS / kasir (penjualan harian)
 - Export dari Google Ads / Meta Ads Manager (ads_spend, engagement)
 - Data promo dari sistem kasir/CRM
@@ -50,26 +63,27 @@ secara otomatis.
 
 Modul sentimen saat ini menggunakan pendekatan lexicon-based (kamus kata
 positif/negatif Bahasa Indonesia) agar bisa berjalan sepenuhnya offline.
-Untuk keperluan jurnal/riset akhir dengan akurasi lebih tinggi, disarankan
-mengganti dengan model IndoBERT fine-tuned, misalnya:
+
+Untuk akurasi yang lebih tinggi, modul ini dapat diganti dengan model
+IndoBERT fine-tuned, misalnya:
 
 ```python
 from transformers import pipeline
 classifier = pipeline("sentiment-analysis", model="indobenchmark/indobert-base-p1")
 ```
 
-## Metodologi untuk Penulisan Jurnal
+## Evaluasi Model
 
-1. **Data collection & preprocessing** — jelaskan sumber data, lag features,
-   rolling statistics, cyclical encoding.
-2. **Model development** — bandingkan Linear Regression, Random Forest, XGBoost;
-   laporkan MAE, RMSE, MAPE, R².
-3. **BI integration** — dashboard sebagai lapisan visualisasi untuk pengambil
-   keputusan non-teknis.
-4. **Decision support evaluation** — uji skenario what-if (promo, ads spend,
-   email campaign) dan validasi terhadap logika bisnis.
-5. **Sentiment integration** — sentimen konsumen sebagai fitur prediktor
-   tambahan yang memperkaya model penjualan murni time-series.
+Setiap model forecasting dievaluasi menggunakan metrik standar berikut,
+dengan hasil disimpan di folder `models/`:
+
+- **MAE** (Mean Absolute Error)
+- **RMSE** (Root Mean Squared Error)
+- **MAPE** (Mean Absolute Percentage Error)
+- **R²** (Coefficient of Determination)
+
+Model dengan performa terbaik dipilih secara otomatis untuk digunakan pada
+modul decision support dan dashboard.
 
 ## Struktur Folder
 
